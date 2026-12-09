@@ -1,0 +1,27 @@
+[package]
+name = "fs-tool-capture"
+version = "0.0.1"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.89"
+repository = "https://github.com/FreeSynergy-Net/fs-tool-capture"
+description = "Command line tool: screenshots of single windows (a whole screen only with --full-screen), collected in a folder and bundled as ZIP. Built with help from Claude (AI)."
+readme = "README.md"
+keywords = ["screenshot", "capture", "zip"]
+categories = ["command-line-utilities", "multimedia::images"]
+publish = false
+
+[[bin]]
+name = "fs-tool-capture"
+path = "src/main.rs"
+
+[features]
+default = ["xcap"]
+xcap = ["fs-module-capture/xcap"]
+
+[dependencies]
+fs-module-capture = { version = "0.0.2", registry = "freesynergy", default-features = false }
+
+
+[dev-dependencies]
+tempfile = "3"

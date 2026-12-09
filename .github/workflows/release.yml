@@ -1,0 +1,26 @@
+# Release of the tool `fs-tool-capture` on a version tag (fs-release caller, pinned): the ONLY package of the capture family that carries screen code (xcap).
+name: release
+on:
+  push: { tags: ["v*"] }
+permissions:
+  actions: read
+  contents: write
+  id-token: write
+  attestations: write
+  packages: write
+jobs:
+  release:
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@d4eb70c626d126e06057d2fd66dd697a3b1e840e
+    with:
+      kind: cli
+      name: fs-tool-capture
+      binaries: fs-tool-capture
+      cargo-package: fs-tool-capture
+      # Linux libraries for xcap (the list proven in fs-module-capture)
+      apt-packages: "pkg-config libclang-dev libwayland-dev libpipewire-0.3-dev libspa-0.2-dev libxcb1-dev libxcb-randr0-dev libdbus-1-dev libegl-dev libgbm-dev"
+      macos: false
+      linux-targets: "x86_64"
+      windows-targets: "x86_64"
+    secrets:
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+      GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
