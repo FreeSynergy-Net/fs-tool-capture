@@ -16,6 +16,9 @@ fs-tool-capture zip photos.zip           # never overwrites an existing file
 fs-tool-capture --version
 ```
 
-Limits: Windows works; Linux works on X11 sessions only (no way on Wayland yet). It is meant for a person, a test VM or a CI runner, not for an AI process on a person's desktop.
+Limits:
+- Windows works. Linux works on X11 sessions; on Wayland the underlying library may use the desktop portal (GNOME Shell, wlroots) for a whole screen with `--full-screen`; a proper portal way with a person's choice is not built yet.
+- Honest limit of the protection: any program of the same operating-system user can read the screen too. The consent flag `--full-screen` only guards against accidents, not against a program of the same user.
+- It is meant for a person, a test VM or a CI runner, not for an AI process on a person's desktop.
 
 Licence: MIT OR Apache-2.0.

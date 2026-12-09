@@ -39,5 +39,8 @@ fn version_prints_name_and_version_and_exits_0() {
     let o = run(&["--version"]);
     assert_eq!(o.status.code(), Some(0));
     let out = String::from_utf8_lossy(&o.stdout);
-    assert_eq!(out.trim(), concat!("fs-tool-capture ", env!("CARGO_PKG_VERSION")));
+    assert_eq!(
+        out.trim(),
+        concat!("fs-tool-capture ", env!("CARGO_PKG_VERSION"))
+    );
 }

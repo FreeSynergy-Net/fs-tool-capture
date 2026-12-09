@@ -36,7 +36,9 @@ pub fn run(
 ) -> Result<(), CaptureError> {
     match &inv.command {
         Command::Help => out.write_all(crate::args::HELP.as_bytes()).map_err(io),
-        Command::Version => writeln!(out, "fs-tool-capture {}", env!("CARGO_PKG_VERSION")).map_err(io),
+        Command::Version => {
+            writeln!(out, "fs-tool-capture {}", env!("CARGO_PKG_VERSION")).map_err(io)
+        }
         Command::Screens => {
             for s in source.screens()? {
                 let p = if s.primary { "primary" } else { "-" };

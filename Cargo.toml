@@ -25,3 +25,8 @@ fs-module-capture = { version = "0.0.2", registry = "freesynergy", default-featu
 
 [dev-dependencies]
 tempfile = "3"
+
+# MSI identity (review K2): fixed once, so a newer MSI upgrades the older one and does not install beside it.
+[package.metadata.wix]
+upgrade-guid = "E21DAA6A-A10E-4C1E-A036-C0C291765980"
+path-guid = "CCB6CE2B-C3C4-43FD-B8E4-07CBC1988604"
