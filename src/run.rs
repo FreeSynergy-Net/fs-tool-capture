@@ -5,7 +5,8 @@
 use std::io::Write;
 
 use fs_module_capture::{
-    CaptureError, CaptureSource, ErrorCode, ScreenId, ScreenPath, Session, WindowId, FULL_SCREEN_WARNING,
+    CaptureError, CaptureSource, ErrorCode, ScreenId, ScreenPath, Session, WindowId,
+    FULL_SCREEN_WARNING,
 };
 
 use crate::args::{Command, Invocation, Target};
@@ -98,7 +99,9 @@ pub fn run(
                     e.app_name,
                     e.width,
                     e.height,
-                    e.path.as_ref().map_or_else(|| "-".to_owned(), ScreenPath::written)
+                    e.path
+                        .as_ref()
+                        .map_or_else(|| "-".to_owned(), ScreenPath::written)
                 )
                 .map_err(io)?;
             }

@@ -94,7 +94,9 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
                 dir = PathBuf::from(it.next().ok_or("--dir needs a folder")?);
             }
             "--path" => {
-                let text = it.next().ok_or("--path needs the steps, e.g. \"Help > About\"")?;
+                let text = it
+                    .next()
+                    .ok_or("--path needs the steps, e.g. \"Help > About\"")?;
                 // Parse at the edge: the library owns the rules.
                 path = Some(
                     ScreenPath::parse(text)
