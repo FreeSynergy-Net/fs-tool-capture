@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use fs_module_capture::FullScreenConsent;
+use fs_module_capture::{FullScreenConsent, ScreenPath};
 
 /// What to capture.
 #[derive(Debug, PartialEq, Eq)]
@@ -49,6 +49,8 @@ pub struct Invocation {
     pub full_screen: FullScreenConsent,
     /// Session folder (`--dir`, default `captures`).
     pub dir: PathBuf,
+    /// Screen path of the picture (`--path "Help > About"`), read by the library at the edge; only for `shot`.
+    pub path: Option<ScreenPath>,
 }
 
 /// Help text.
@@ -68,6 +70,8 @@ USAGE:
 
 OPTIONS:
   --dir <folder>   session folder (default: ./captures)
+  --path <steps>   how the screen was reached, e.g. --path 'Help > About' (only for `shot`; steps are
+                   divided by `>`; stored with the picture and shown by `list`)
   --full-screen    confirm that a whole screen may be captured; without it `shot --primary` and
                    `shot --screen` are refused (E_FULL_SCREEN_NOT_CONFIRMED). Everything of all programs
                    on that screen can be in the picture. Windows (`--window`, `--title`) need no flag; `--full-screen` with any other command is a usage error.
@@ -82,11 +86,20 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
     let mut dir = PathBuf::from("captures");
     let mut rest: Vec<&str> = Vec::new();
     let mut full_screen = FullScreenConsent::Denied;
+    let mut path = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--dir" => {
                 dir = PathBuf::from(it.next().ok_or("--dir needs a folder")?);
+            }
+            "--path" => {
+                let text = it.next().ok_or("--path needs the steps, e.g. \"Help > About\"")?;
+                // Parse at the edge: the library owns the rules.
+                path = Some(
+                    ScreenPath::parse(text)
+                        .map_err(|e| format!("error[{}]: {}", e.code().as_str(), e.message()))?,
+                );
             }
             "--full-screen" => full_screen = FullScreenConsent::Confirmed,
             "-h" | "--help" => rest.insert(0, "--help"),
@@ -114,10 +127,14 @@ pub fn parse(args: &[String]) -> Result<Invocation, String> {
             "--full-screen only belongs to `shot --primary` and `shot --screen <id>`".into(),
         );
     }
+    if path.is_some() && !matches!(command, Command::Shot(_)) {
+        return Err("--path only belongs to `shot`".into());
+    }
     Ok(Invocation {
         command,
         full_screen,
         dir,
+        path,
     })
 }
 
@@ -150,6 +167,17 @@ mod tests {
         let i = p(&["shot", "--full-screen", "--primary"]).unwrap();
         assert_eq!(i.command, Command::Shot(Target::Primary));
         assert_eq!(i.full_screen, FullScreenConsent::Confirmed);
+    }
+
+    #[test]
+    fn path_is_read_into_the_library_object() {
+        let i = p(&["shot", "--title", "x", "--path", "Help > About"]).unwrap();
+        assert_eq!(i.path, Some(ScreenPath::parse("Help>About").unwrap()));
+        assert_eq!(p(&["shot", "--title", "x"]).unwrap().path, None);
+        assert!(p(&["list", "--path", "Help"]).is_err());
+        assert!(p(&["shot", "--title", "x", "--path"]).is_err());
+        let e = p(&["shot", "--title", "x", "--path", "Help >"]).unwrap_err();
+        assert!(e.contains("E_BAD_SCREEN_PATH"), "{e}");
     }
 
     #[test]

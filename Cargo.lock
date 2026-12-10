@@ -392,9 +392,9 @@ dependencies = [
 
 [[package]]
 name = "fs-module-capture"
-version = "0.0.3"
+version = "0.0.5"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "6c05ff57e5f0deb0a478028c149397aa3f704814277ee65e73ff5cff2e6b84cd"
+checksum = "9e21502ee41d9a304ce0642f12bf94650a650054b5ab9df5108ef6e984bf5dcd"
 dependencies = [
  "png",
  "rustix 1.1.6",
@@ -404,7 +404,7 @@ dependencies = [
 
 [[package]]
 name = "fs-tool-capture"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "fs-module-capture",
  "tempfile",

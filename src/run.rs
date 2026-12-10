@@ -5,7 +5,7 @@
 use std::io::Write;
 
 use fs_module_capture::{
-    CaptureError, CaptureSource, ErrorCode, ScreenId, Session, WindowId, FULL_SCREEN_WARNING,
+    CaptureError, CaptureSource, ErrorCode, ScreenId, ScreenPath, Session, WindowId, FULL_SCREEN_WARNING,
 };
 
 use crate::args::{Command, Invocation, Target};
@@ -79,6 +79,10 @@ pub fn run(
                 Target::Window(id) => session.add_window(source, WindowId(*id))?,
                 Target::Title(t) => session.add_window(source, source.window_by_title(t)?.id)?,
             };
+            let entry = match &inv.path {
+                Some(path) => session.set_path(entry.nr, Some(path.clone()))?,
+                None => entry,
+            };
             writeln!(out, "{}\t{}", entry.nr, entry.file).map_err(io)
         }
         Command::List => {
@@ -86,14 +90,15 @@ pub fn run(
             for e in session.entries() {
                 writeln!(
                     out,
-                    "{}\t{}\t{}\t{}\t{}\t{}x{}",
+                    "{}\t{}\t{}\t{}\t{}\t{}x{}\t{}",
                     e.nr,
                     e.time.to_rfc3339(),
                     e.kind.as_str(),
                     e.title,
                     e.app_name,
                     e.width,
-                    e.height
+                    e.height,
+                    e.path.as_ref().map_or_else(|| "-".to_owned(), ScreenPath::written)
                 )
                 .map_err(io)?;
             }
@@ -126,6 +131,7 @@ mod tests {
             command,
             dir: PathBuf::from(dir),
             full_screen,
+            path: None,
         };
         let (mut out, mut warn) = (Vec::new(), Vec::new());
         run(&inv, &FakeSource::standard(), &mut out, &mut warn)?;
@@ -187,6 +193,26 @@ mod tests {
         assert!(zip.is_file());
         let err = go(Command::Zip(zip), &s).unwrap_err();
         assert_eq!(err.code(), ErrorCode::AlreadyExists);
+    }
+
+    #[test]
+    fn path_is_stored_and_listed() {
+        let d = tempfile::tempdir().unwrap();
+        let s = d.path().join("session");
+        let inv = |path| Invocation {
+            command: Command::Shot(Target::Title("todo".into())),
+            dir: s.clone(),
+            full_screen: FullScreenConsent::Denied,
+            path,
+        };
+        let (mut out, mut warn) = (Vec::new(), Vec::new());
+        let with = Some(ScreenPath::parse("Help > About").unwrap());
+        run(&inv(with), &FakeSource::standard(), &mut out, &mut warn).unwrap();
+        run(&inv(None), &FakeSource::standard(), &mut out, &mut warn).unwrap();
+        let list = go(Command::List, &s).unwrap();
+        let rows: Vec<&str> = list.lines().collect();
+        assert!(rows[0].ends_with("\tHelp > About"), "{list}");
+        assert!(rows[1].ends_with("\t-"), "{list}");
     }
 
     #[test]

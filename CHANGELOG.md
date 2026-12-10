@@ -2,6 +2,12 @@
 
 Version = tag.
 
+## 0.0.4
+
+- New optional flag `--path "Help > About"` for `shot`: the screen path of the picture (how the screen was reached). The text is read at the edge into the library's `ScreenPath` (rules in `fs-module-capture` 0.0.5), stored with the picture through `Session::set_path`, and shown as a last column by `list` (`-` when there is none). A broken path is a usage error with the library's code `E_BAD_SCREEN_PATH` (exit 2); `--path` with any command but `shot` is a usage error too.
+- Needs `fs-module-capture` 0.0.5. A session folder written with a path cannot be read by older tools (the index has a new column).
+- `list` has one more column.
+
 ## 0.0.3
 
 First release that builds. Tags v0.0.1 (release workflow lacked `packages: write`) and v0.0.2 (tagged without a version commit; the semver step of the tag check fails for a crate without a library target) are dead tags and are not reused. No code change since 0.0.1.

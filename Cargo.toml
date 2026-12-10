@@ -1,6 +1,6 @@
 [package]
 name = "fs-tool-capture"
-version = "0.0.3"
+version = "0.0.4"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 authors = ["FreeSynergy <support@freesynergy.net>"]
@@ -21,7 +21,7 @@ default = ["xcap"]
 xcap = ["fs-module-capture/xcap"]
 
 [dependencies]
-fs-module-capture = { version = "0.0.3", registry = "freesynergy", default-features = false }
+fs-module-capture = { version = "0.0.5", registry = "freesynergy", default-features = false }
 
 
 [dev-dependencies]

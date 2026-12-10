@@ -9,6 +9,7 @@ fs-tool-capture screens                  # list screens
 fs-tool-capture windows                  # list windows
 fs-tool-capture shot --title "Notepad"   # the one window whose title contains the text (default way)
 fs-tool-capture shot --window 12         # one window by number
+fs-tool-capture shot --title "About" --path "Help > About"   # also store how the screen was reached
 fs-tool-capture shot --primary --full-screen   # a WHOLE screen: only with the explicit flag
 fs-tool-capture list
 fs-tool-capture delete 2
