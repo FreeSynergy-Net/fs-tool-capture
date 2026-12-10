@@ -20,7 +20,7 @@ default = ["xcap"]
 xcap = ["fs-module-capture/xcap"]
 
 [dependencies]
-fs-module-capture = { version = "0.0.2", registry = "freesynergy", default-features = false }
+fs-module-capture = { version = "0.0.3", registry = "freesynergy", default-features = false }
 
 
 [dev-dependencies]
