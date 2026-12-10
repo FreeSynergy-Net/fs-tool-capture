@@ -404,7 +404,7 @@ dependencies = [
 
 [[package]]
 name = "fs-tool-capture"
-version = "0.0.1"
+version = "0.0.3"
 dependencies = [
  "fs-module-capture",
  "tempfile",

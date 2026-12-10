@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.0.3
+
+First release that builds. Tags v0.0.1 (release workflow lacked `packages: write`) and v0.0.2 (tagged without a version commit; the semver step of the tag check fails for a crate without a library target) are dead tags and are not reused. No code change since 0.0.1.
+
 ## 0.0.1
 
 Working version. The command line of the capture family, moved here from `fs-module-capture` (crate `fs-module-capture-cli`, history in that repository); the binary is now `fs-tool-capture`, because the bare name `fs-capture` belongs to the program.
