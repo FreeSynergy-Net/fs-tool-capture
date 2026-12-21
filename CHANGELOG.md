@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.0.6
+
+- Release only: v0.0.5 was published with the Linux files only (the Windows leg failed three times on a runner startup flake and the release refuses to replace published assets). Same code as 0.0.5. Working version, only lightly tested.
+
 ## 0.0.5
 
 - Fix: the default folder is now the capture folder of the person (`fs_module_capture::default_folder()`, the folder the capture program reads), so a picture the tool takes shows in the grid; before it wrote `./captures`. `--dir` still overrides. An existing folder that other users can reach (Unix: any right for group or others) is refused; a new folder is made private. Needs `fs-module-capture` 0.0.9. Working version, only lightly tested; Windows: the folder of the person is the protection (an access list like the service is a card).
