@@ -4,13 +4,14 @@
 
 use std::path::Path;
 
-use fs_module_capture::{CaptureError, ErrorCode, Session};
+use fs_module_capture::{CaptureError, Session};
 
 /// Opens the session folder. Unix: an EXISTING folder with any right for group or others is refused (`chmod 700 <folder>` makes it private).
 /// Windows: the folder of the person is the protection (card: a user-only access list like the service).
 pub fn open(dir: &Path) -> Result<Session, CaptureError> {
     #[cfg(unix)]
     {
+        use fs_module_capture::ErrorCode;
         use std::os::unix::fs::PermissionsExt;
         if let Ok(meta) = std::fs::metadata(dir) {
             let mode = meta.permissions().mode() & 0o777;
