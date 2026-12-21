@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.0.7
+
+- Release only: the release caller pin moves to the release workflow in which a planned Windows leg must succeed or nothing is published (0.0.5 and 0.0.6 were published with the Linux files only after the Windows runner flaked). Same code as 0.0.5. Working version, only lightly tested.
+
 ## 0.0.6
 
 - Release only: v0.0.5 was published with the Linux files only (the Windows leg failed three times on a runner startup flake and the release refuses to replace published assets). Same code as 0.0.5. Working version, only lightly tested.
