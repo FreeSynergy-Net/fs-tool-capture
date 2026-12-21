@@ -47,7 +47,7 @@ pub struct Invocation {
     pub command: Command,
     /// Explicit consent for whole-screen captures (`--full-screen`); default denied.
     pub full_screen: FullScreenConsent,
-    /// Session folder (`--dir`, default `captures`).
+    /// Session folder (`--dir`, default the capture folder of the person).
     pub dir: PathBuf,
     /// Screen path of the picture (`--path "Help > About"`), read by the library at the edge; only for `shot`.
     pub path: Option<ScreenPath>,
@@ -69,7 +69,8 @@ USAGE:
   fs-tool-capture zip <file.zip>               bundle all captures (an existing file is never overwritten)
 
 OPTIONS:
-  --dir <folder>   session folder (default: ./captures)
+  --dir <folder>   session folder (default: the capture folder of the person, the one the capture program shows;
+                   ./captures where the environment names no data folder)
   --path <steps>   how the screen was reached, e.g. --path 'Help > About' (only for `shot`; steps are
                    divided by `>`; stored with the picture and shown by `list`)
   --full-screen    confirm that a whole screen may be captured; without it `shot --primary` and
@@ -83,7 +84,14 @@ Errors are printed as `error[E_CODE]: message` on stderr; exit code 1 (2 = wrong
 
 /// Parses the arguments (without the program name). `Err` is a usage message.
 pub fn parse(args: &[String]) -> Result<Invocation, String> {
-    let mut dir = PathBuf::from("captures");
+    // The one definition of the capture folder (the library, the same the service reads); `captures` only where the environment names none.
+    let default = fs_module_capture::default_folder().unwrap_or_else(|| PathBuf::from("captures"));
+    parse_in(args, default)
+}
+
+/// [`parse`] with the folder to use when `--dir` is not given (tests).
+pub fn parse_in(args: &[String], default: PathBuf) -> Result<Invocation, String> {
+    let mut dir = default;
     let mut rest: Vec<&str> = Vec::new();
     let mut full_screen = FullScreenConsent::Denied;
     let mut path = None;
@@ -160,6 +168,18 @@ mod tests {
         assert_eq!(p(&[]).unwrap().command, Command::Help);
         assert_eq!(p(&["delete", "2"]).unwrap().command, Command::Delete(2));
         assert_eq!(p(&["--dir", "d", "list"]).unwrap().dir, PathBuf::from("d"));
+    }
+
+    #[test]
+    fn the_default_folder_is_used_unless_dir_is_given() {
+        let a = |w: &[&str]| w.iter().map(|s| (*s).to_string()).collect::<Vec<_>>();
+        let fallback = PathBuf::from("/data/capture");
+        assert_eq!(
+            parse_in(&a(&["list"]), fallback.clone()).unwrap().dir,
+            fallback
+        );
+        let own = parse_in(&a(&["--dir", "mine", "list"]), fallback).unwrap();
+        assert_eq!(own.dir, PathBuf::from("mine"));
     }
 
     #[test]

@@ -5,8 +5,7 @@
 use std::io::Write;
 
 use fs_module_capture::{
-    CaptureError, CaptureSource, ErrorCode, ScreenId, ScreenPath, Session, WindowId,
-    FULL_SCREEN_WARNING,
+    CaptureError, CaptureSource, ErrorCode, ScreenId, ScreenPath, WindowId, FULL_SCREEN_WARNING,
 };
 
 use crate::args::{Command, Invocation, Target};
@@ -70,7 +69,7 @@ pub fn run(
             if whole_screen(&inv.command) {
                 writeln!(warn, "warning: {FULL_SCREEN_WARNING}").map_err(io)?;
             }
-            let mut session = Session::open(&inv.dir)?;
+            let mut session = crate::private::open(&inv.dir)?;
             let consent = inv.full_screen;
             let entry = match target {
                 Target::Primary => {
@@ -87,7 +86,7 @@ pub fn run(
             writeln!(out, "{}\t{}", entry.nr, entry.file).map_err(io)
         }
         Command::List => {
-            let session = Session::open(&inv.dir)?;
+            let session = crate::private::open(&inv.dir)?;
             for e in session.entries() {
                 writeln!(
                     out,
@@ -108,12 +107,12 @@ pub fn run(
             Ok(())
         }
         Command::Delete(nr) => {
-            let mut session = Session::open(&inv.dir)?;
+            let mut session = crate::private::open(&inv.dir)?;
             let e = session.remove(*nr)?;
             writeln!(out, "deleted {}\t{}", e.nr, e.file).map_err(io)
         }
         Command::Zip(file) => {
-            Session::open(&inv.dir)?.bundle(file)?;
+            crate::private::open(&inv.dir)?.bundle(file)?;
             writeln!(out, "wrote {}", file.display()).map_err(io)
         }
     }

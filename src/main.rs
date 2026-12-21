@@ -1,6 +1,7 @@
 //! `fs-tool-capture` command line. Built with help from Claude (AI).
 
 mod args;
+mod private;
 mod run;
 
 use std::process::ExitCode;

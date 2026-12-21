@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.0.5
+
+- Fix: the default folder is now the capture folder of the person (`fs_module_capture::default_folder()`, the folder the capture program reads), so a picture the tool takes shows in the grid; before it wrote `./captures`. `--dir` still overrides. An existing folder that other users can reach (Unix: any right for group or others) is refused; a new folder is made private. Needs `fs-module-capture` 0.0.9. Working version, only lightly tested; Windows: the folder of the person is the protection (an access list like the service is a card).
+
 ## 0.0.4
 
 - New optional flag `--path "Help > About"` for `shot`: the screen path of the picture (how the screen was reached). The text is read at the edge into the library's `ScreenPath` (rules in `fs-module-capture` 0.0.5), stored with the picture through `Session::set_path`, and shown as a last column by `list` (`-` when there is none). A broken path is a usage error with the library's code `E_BAD_SCREEN_PATH` (exit 2); `--path` with any command but `shot` is a usage error too.

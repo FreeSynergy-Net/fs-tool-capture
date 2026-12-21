@@ -17,6 +17,8 @@ fs-tool-capture zip photos.zip           # never overwrites an existing file
 fs-tool-capture --version
 ```
 
+Where the pictures go: the capture folder of the person (the one the capture program shows; `--dir` picks another one). An existing folder that other users can reach is refused on Unix.
+
 Limits:
 - Windows works. Linux works on X11 sessions; on Wayland the underlying library may use the desktop portal (GNOME Shell, wlroots) for a whole screen with `--full-screen`; a proper portal way with a person's choice is not built yet.
 - Honest limit of the protection: any program of the same operating-system user can read the screen too. The consent flag `--full-screen` only guards against accidents, not against a program of the same user.
